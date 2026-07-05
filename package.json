@@ -1,0 +1,30 @@
+{
+  "name": "transport-app",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm --workspace @transport/mobile run start",
+    "mobile:clear": "npm --workspace @transport/mobile run start -- --clear",
+    "mobile:android": "npm --workspace @transport/mobile run android",
+    "mobile:ios": "npm --workspace @transport/mobile run ios",
+    "mobile:web": "npm --workspace @transport/mobile run web",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.8.0",
+    "prisma": "^7.8.0"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}
