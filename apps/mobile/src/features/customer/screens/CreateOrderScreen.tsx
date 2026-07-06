@@ -9,6 +9,7 @@ import { typography } from "../../../theme/typography";
 import { OrderFormValidation } from "../components/OrderFormValidation";
 
 export type CustomerOrderFormState = {
+  clientRequestId: string;
   serviceType: ServiceType;
   pickupLabel: string;
   pickupAddress: string;
@@ -44,7 +45,7 @@ export function CreateOrderScreen({ form, onBack, onChange, onReview }: CreateOr
       <View style={styles.hero}>
         <Text style={styles.kicker}>{form.serviceType}</Text>
         <Text style={styles.title}>Order details</Text>
-        <Text style={styles.description}>Capture the route, contact, schedule, and notes for a local mock order.</Text>
+        <Text style={styles.description}>Capture the route, contact, schedule, and notes for this order.</Text>
       </View>
 
       <Section title="Service type">

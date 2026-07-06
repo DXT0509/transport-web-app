@@ -12,15 +12,17 @@ import { DriverOrderCard } from "../components/DriverOrderCard";
 type DriverHomeScreenProps = {
   session: MockSession;
   orders: Order[];
+  dataMessage?: string;
+  isLoading?: boolean;
   onOpenHistory: () => void;
   onOpenOrder: (orderId: string) => void;
 };
 
 const terminalStatuses = ["COMPLETED", "CANCELLED", "REJECTED"] as const;
 
-export function DriverHomeScreen({ session, orders, onOpenHistory, onOpenOrder }: DriverHomeScreenProps) {
+export function DriverHomeScreen({ session, orders, dataMessage, isLoading = false, onOpenHistory, onOpenOrder }: DriverHomeScreenProps) {
   const driverId = session.driverProfile?.id;
-  const assignedOrders = driverId ? orders.filter((order) => order.assignedDriverId === driverId) : [];
+  const assignedOrders = driverId ? orders.filter((order) => order.assignedDriverId === driverId || order.assignments.some((assignment) => assignment.driverId === driverId)) : orders;
   const activeOrders = assignedOrders.filter((order) => !terminalStatuses.includes(order.status as (typeof terminalStatuses)[number]));
 
   return (
@@ -28,7 +30,7 @@ export function DriverHomeScreen({ session, orders, onOpenHistory, onOpenOrder }
       <View style={styles.hero}>
         <Text style={styles.kicker}>Driver</Text>
         <Text style={styles.title}>Assigned orders</Text>
-        <Text style={styles.description}>Only orders assigned to {session.user.displayName} appear in this mock driver queue.</Text>
+        <Text style={styles.description}>Only backend orders assigned to {session.user.displayName} appear in this driver queue.</Text>
       </View>
 
       <Pressable accessibilityLabel="Open driver order history" accessibilityRole="button" onPress={onOpenHistory} style={styles.historyButton}>
@@ -36,7 +38,10 @@ export function DriverHomeScreen({ session, orders, onOpenHistory, onOpenOrder }
       </Pressable>
 
       <Section title="Active assignments">
-        {activeOrders.length === 0 ? (
+        {dataMessage ? <Text style={styles.message}>{dataMessage}</Text> : null}
+        {isLoading ? (
+          <Text style={styles.message}>Loading assigned orders...</Text>
+        ) : activeOrders.length === 0 ? (
           <NoOrdersEmptyState />
         ) : (
           activeOrders.map((order) => <DriverOrderCard key={order.id} order={order} onPress={onOpenOrder} />)
@@ -78,5 +83,9 @@ const styles = StyleSheet.create({
   historyText: {
     ...typography.label,
     color: colors.text
+  },
+  message: {
+    ...typography.body,
+    color: colors.textMuted
   }
 });

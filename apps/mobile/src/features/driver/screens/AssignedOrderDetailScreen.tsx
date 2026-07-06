@@ -16,10 +16,11 @@ import { StatusActionPanel } from "../components/StatusActionPanel";
 
 type AssignedOrderDetailScreenProps = {
   order: Order;
+  allowedStatusTransitions: OrderStatus[];
   onRequestStatusUpdate: (nextStatus: OrderStatus) => void;
 };
 
-export function AssignedOrderDetailScreen({ order, onRequestStatusUpdate }: AssignedOrderDetailScreenProps) {
+export function AssignedOrderDetailScreen({ order, allowedStatusTransitions, onRequestStatusUpdate }: AssignedOrderDetailScreenProps) {
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
@@ -41,6 +42,7 @@ export function AssignedOrderDetailScreen({ order, onRequestStatusUpdate }: Assi
 
       <Section title="Driver action">
         <StatusActionPanel
+          allowedTransitions={allowedStatusTransitions}
           hasQrPaymentReview={Boolean(order.paymentReview)}
           paymentStatus={order.paymentStatus}
           status={order.status}

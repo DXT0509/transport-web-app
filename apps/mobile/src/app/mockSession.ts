@@ -3,12 +3,14 @@ import type { UserRole } from "@transport/shared";
 import { mockCustomers, mockDrivers, mockUsers, primaryMockUserIds } from "../fixtures/mockUsers";
 import type { CustomerProfile, DriverProfile, User } from "../types/mobile";
 
-export type MockSession = {
+export type AppSession = {
   role: UserRole;
   user: User;
   customerProfile?: CustomerProfile;
   driverProfile?: DriverProfile;
 };
+
+export type MockSession = AppSession;
 
 export const defaultMockRole: UserRole = "CUSTOMER";
 

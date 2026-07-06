@@ -63,17 +63,25 @@ export type Assignment = {
   reason?: string;
 };
 
+export type AssignedDriverSummary = {
+  id: string;
+  displayName?: string;
+  vehicleLabel?: string;
+};
+
 export type Order = {
   id: string;
   serviceType: ServiceType;
   customerId: string;
   assignedDriverId?: string;
+  assignedDriver?: AssignedDriverSummary;
   pickup: LocationDetail;
   destination: LocationDetail;
   notes?: string;
   schedulePreference: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  version?: number;
   createdAt: string;
   updatedAt: string;
   assignments: Assignment[];

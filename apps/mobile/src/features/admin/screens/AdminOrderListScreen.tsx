@@ -12,13 +12,15 @@ import type { Order } from "../../../types/mobile";
 import { AdminOrderCard } from "../components/AdminOrderCard";
 
 type AdminOrderListScreenProps = {
+  dataMessage?: string;
+  isLoading?: boolean;
   orders: Order[];
   onOpenOrder: (orderId: string) => void;
 };
 
 type AssignmentFilter = "ALL" | "UNASSIGNED" | "ASSIGNED";
 
-export function AdminOrderListScreen({ orders, onOpenOrder }: AdminOrderListScreenProps) {
+export function AdminOrderListScreen({ dataMessage, isLoading = false, orders, onOpenOrder }: AdminOrderListScreenProps) {
   const [serviceType, setServiceType] = useState<ServiceType | "ALL">("ALL");
   const [status, setStatus] = useState<OrderStatus | "ALL">("ALL");
   const [assignment, setAssignment] = useState<AssignmentFilter>("ALL");
@@ -42,8 +44,10 @@ export function AdminOrderListScreen({ orders, onOpenOrder }: AdminOrderListScre
       <View style={styles.hero}>
         <Text style={styles.kicker}>Admin</Text>
         <Text style={styles.title}>Orders</Text>
-        <Text style={styles.description}>Filter mock orders by status before assigning drivers.</Text>
+        <Text style={styles.description}>{isLoading ? "Loading orders from the backend." : "Filter backend orders by status before assigning drivers."}</Text>
       </View>
+
+      {dataMessage ? <Text style={styles.message}>{dataMessage}</Text> : null}
 
       <Section title="Filters">
         <FilterRow label="Service" options={["ALL", "DELIVERY", "RIDE"]} selected={serviceType} onSelect={(value) => setServiceType(value as ServiceType | "ALL")} />
@@ -140,5 +144,9 @@ const styles = StyleSheet.create({
   },
   activeChipText: {
     color: colors.surface
+  },
+  message: {
+    ...typography.body,
+    color: colors.danger
   }
 });

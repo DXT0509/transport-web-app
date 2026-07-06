@@ -1,0 +1,1 @@
+select id, email,encrypted_password, created_at from auth.users;

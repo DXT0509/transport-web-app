@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "@supabase/supabase-js": "^2.110.0",
     "@transport/shared": "0.1.0",
     "expo": "^54.0.0",
     "expo-status-bar": "^3.0.8",
@@ -19,7 +21,17 @@
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
     "react-native-safe-area-context": "~5.6.0",
+    "react-native-url-polyfill": "^3.0.0",
     "react-native-web": "^0.21.0"
+  },
+  "backendIntegrationNotes": {
+    "phase": "002-backend-auth-integration Phase 1",
+    "supabaseClientDependencyPlan": [
+      "@supabase/supabase-js",
+      "@react-native-async-storage/async-storage",
+      "react-native-url-polyfill"
+    ],
+    "installWhen": "Install before implementing apps/mobile/src/services/backend/supabaseClient.ts; no app auth flow changes are part of Phase 1."
   },
   "devDependencies": {
     "@types/react": "~19.1.10",

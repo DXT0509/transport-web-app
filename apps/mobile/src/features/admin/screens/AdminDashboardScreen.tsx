@@ -7,11 +7,13 @@ import { typography } from "../../../theme/typography";
 import type { Order } from "../../../types/mobile";
 
 type AdminDashboardScreenProps = {
+  dataMessage?: string;
+  isLoading?: boolean;
   orders: Order[];
   onOpenOrders: () => void;
 };
 
-export function AdminDashboardScreen({ orders, onOpenOrders }: AdminDashboardScreenProps) {
+export function AdminDashboardScreen({ dataMessage, isLoading = false, orders, onOpenOrders }: AdminDashboardScreenProps) {
   const unassignedCount = orders.filter((order) => !order.assignedDriverId && order.status === "SUBMITTED").length;
   const paymentReviewCount = orders.filter((order) => order.paymentStatus === "PENDING_REVIEW").length;
   const activeCount = orders.filter((order) => !["COMPLETED", "CANCELLED", "REJECTED"].includes(order.status)).length;
@@ -21,8 +23,10 @@ export function AdminDashboardScreen({ orders, onOpenOrders }: AdminDashboardScr
       <View style={styles.hero}>
         <Text style={styles.kicker}>Admin</Text>
         <Text style={styles.title}>Operations dashboard</Text>
-        <Text style={styles.description}>Monitor mock orders and assign drivers from local state.</Text>
+        <Text style={styles.description}>{isLoading ? "Loading backend operations data." : "Monitor orders and assign drivers from backend operations data."}</Text>
       </View>
+
+      {dataMessage ? <Text style={styles.message}>{dataMessage}</Text> : null}
 
       <Section title="Operational snapshot">
         <View style={styles.grid}>
@@ -102,5 +106,9 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     ...typography.label,
     color: colors.surface
+  },
+  message: {
+    ...typography.body,
+    color: colors.danger
   }
 });

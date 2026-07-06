@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { NoDriversEmptyState } from "../../../components/feedback/EmptyStates";
 import { Section } from "../../../components/layout/Section";
-import { mockDrivers } from "../../../fixtures/mockUsers";
+import type { AdminDriverProfile } from "../../../services/data";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -10,18 +10,20 @@ import type { Order } from "../../../types/mobile";
 import { DriverPicker } from "../components/DriverPicker";
 
 type AssignDriverScreenProps = {
+  drivers: AdminDriverProfile[];
+  isAssigning?: boolean;
   order: Order;
   onCancel: () => void;
   onSelectDriver: (driverId: string) => void;
 };
 
-export function AssignDriverScreen({ order, onCancel, onSelectDriver }: AssignDriverScreenProps) {
+export function AssignDriverScreen({ drivers, isAssigning = false, order, onCancel, onSelectDriver }: AssignDriverScreenProps) {
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
         <Text style={styles.kicker}>Assignment</Text>
         <Text style={styles.title}>{order.assignedDriverId ? "Reassign driver" : "Assign driver"}</Text>
-        <Text style={styles.description}>Choose from mock driver profiles. Unavailable drivers show a warning instead of changing assignment.</Text>
+        <Text style={styles.description}>{isAssigning ? "Saving driver assignment." : "Choose from backend eligible driver profiles."}</Text>
       </View>
 
       <Section title="Order">
@@ -32,7 +34,7 @@ export function AssignDriverScreen({ order, onCancel, onSelectDriver }: AssignDr
       </Section>
 
       <Section title="Drivers">
-        {mockDrivers.length === 0 ? <NoDriversEmptyState /> : <DriverPicker drivers={mockDrivers} selectedDriverId={order.assignedDriverId} onSelectDriver={onSelectDriver} />}
+        {drivers.length === 0 ? <NoDriversEmptyState /> : <DriverPicker drivers={drivers} selectedDriverId={order.assignedDriverId} onSelectDriver={onSelectDriver} />}
       </Section>
 
       <Pressable accessibilityLabel="Cancel driver assignment" accessibilityRole="button" onPress={onCancel} style={styles.secondaryButton}>

@@ -13,11 +13,13 @@ import type { Order } from "../../../types/mobile";
 type StatusUpdateConfirmationScreenProps = {
   order: Order;
   nextStatus: OrderStatus;
+  errorMessage?: string;
+  isSubmitting?: boolean;
   onBack: () => void;
   onConfirm: () => void;
 };
 
-export function StatusUpdateConfirmationScreen({ order, nextStatus, onBack, onConfirm }: StatusUpdateConfirmationScreenProps) {
+export function StatusUpdateConfirmationScreen({ order, nextStatus, errorMessage, isSubmitting = false, onBack, onConfirm }: StatusUpdateConfirmationScreenProps) {
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
@@ -26,7 +28,8 @@ export function StatusUpdateConfirmationScreen({ order, nextStatus, onBack, onCo
         <Text style={styles.description}>{order.pickup.label} to {order.destination.label}</Text>
       </View>
 
-      <Notice title="Mock status update" message="Confirming updates local app state only and appends a driver status event." tone="warning" />
+      <Notice title="Backend status update" message="Confirming saves through the backend controlled driver status operation and appends status history." tone="info" />
+      {errorMessage ? <Notice title="Status update failed" message={errorMessage} tone="danger" /> : null}
 
       <Section title="Transition">
         <View style={styles.summaryCard}>
@@ -41,8 +44,14 @@ export function StatusUpdateConfirmationScreen({ order, nextStatus, onBack, onCo
         <Pressable accessibilityLabel="Back to assigned order detail" accessibilityRole="button" onPress={onBack} style={styles.secondaryButton}>
           <Text style={styles.secondaryButtonText}>Back</Text>
         </Pressable>
-        <Pressable accessibilityLabel={`Confirm status update to ${nextStatus.replaceAll("_", " ").toLowerCase()}`} accessibilityRole="button" onPress={onConfirm} style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>Confirm</Text>
+        <Pressable
+          accessibilityLabel={`Confirm status update to ${nextStatus.replaceAll("_", " ").toLowerCase()}`}
+          accessibilityRole="button"
+          disabled={isSubmitting}
+          onPress={onConfirm}
+          style={[styles.primaryButton, isSubmitting && styles.disabledButton]}
+        >
+          <Text style={styles.primaryButtonText}>{isSubmitting ? "Saving..." : "Confirm"}</Text>
         </Pressable>
       </View>
     </View>
@@ -102,6 +111,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flex: 1,
     padding: spacing.md
+  },
+  disabledButton: {
+    backgroundColor: colors.surfaceMuted
   },
   primaryButtonText: {
     ...typography.label,

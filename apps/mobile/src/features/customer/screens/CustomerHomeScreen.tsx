@@ -5,7 +5,6 @@ import type { ServiceType } from "@transport/shared";
 import { NoOrdersEmptyState } from "../../../components/feedback/EmptyStates";
 import { Section } from "../../../components/layout/Section";
 import type { MockSession } from "../../../app/mockSession";
-import { getCustomerIdForUser } from "../../../fixtures/selectors";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -15,6 +14,8 @@ import { CustomerOrderCard } from "../components/CustomerOrderCard";
 type CustomerHomeScreenProps = {
   session: MockSession;
   orders: Order[];
+  dataMessage?: string;
+  isLoading?: boolean;
   onCreateOrder: (serviceType: ServiceType) => void;
   onOpenHistory: () => void;
   onOpenOrder: (orderId: string) => void;
@@ -22,9 +23,9 @@ type CustomerHomeScreenProps = {
 
 const terminalStatuses = ["COMPLETED", "CANCELLED", "REJECTED"] as const;
 
-export function CustomerHomeScreen({ session, orders, onCreateOrder, onOpenHistory, onOpenOrder }: CustomerHomeScreenProps) {
-  const customerId = getCustomerIdForUser(session.user.id);
-  const customerOrders = customerId ? orders.filter((order) => order.customerId === customerId) : [];
+export function CustomerHomeScreen({ session, orders, dataMessage, isLoading = false, onCreateOrder, onOpenHistory, onOpenOrder }: CustomerHomeScreenProps) {
+  const customerId = session.customerProfile?.id;
+  const customerOrders = customerId ? orders.filter((order) => order.customerId === customerId) : orders;
   const activeOrders = customerOrders.filter((order) => !terminalStatuses.includes(order.status as (typeof terminalStatuses)[number]));
 
   return (
@@ -32,7 +33,7 @@ export function CustomerHomeScreen({ session, orders, onCreateOrder, onOpenHisto
       <View style={styles.hero}>
         <Text style={styles.kicker}>Customer</Text>
         <Text style={styles.title}>Create and track orders</Text>
-        <Text style={styles.description}>Start a delivery or ride order with local mock data.</Text>
+        <Text style={styles.description}>Start a delivery or ride order and track its status.</Text>
       </View>
 
       <View style={styles.actionRow}>
@@ -49,7 +50,10 @@ export function CustomerHomeScreen({ session, orders, onCreateOrder, onOpenHisto
       </Pressable>
 
       <Section title="Active orders">
-        {activeOrders.length === 0 ? (
+        {dataMessage ? <Text style={styles.message}>{dataMessage}</Text> : null}
+        {isLoading ? (
+          <Text style={styles.message}>Loading orders...</Text>
+        ) : activeOrders.length === 0 ? (
           <NoOrdersEmptyState />
         ) : (
           activeOrders.map((order) => <CustomerOrderCard key={order.id} order={order} onPress={onOpenOrder} />)
@@ -117,5 +121,9 @@ const styles = StyleSheet.create({
   historyText: {
     ...typography.label,
     color: colors.text
+  },
+  message: {
+    ...typography.body,
+    color: colors.textMuted
   }
 });

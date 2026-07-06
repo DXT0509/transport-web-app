@@ -11,13 +11,15 @@ import { PaymentEvidencePanel } from "../components/PaymentEvidencePanel";
 import { PaymentRejectionForm } from "../components/PaymentRejectionForm";
 
 type QrPaymentReviewScreenProps = {
+  errorMessage?: string;
+  isSubmitting?: boolean;
   order: Order;
   onBack: () => void;
   onConfirm: () => void;
   onReject: (reason: string) => void;
 };
 
-export function QrPaymentReviewScreen({ order, onBack, onConfirm, onReject }: QrPaymentReviewScreenProps) {
+export function QrPaymentReviewScreen({ errorMessage, isSubmitting = false, order, onBack, onConfirm, onReject }: QrPaymentReviewScreenProps) {
   const isPending = order.paymentStatus === "PENDING_REVIEW";
 
   return (
@@ -45,10 +47,11 @@ export function QrPaymentReviewScreen({ order, onBack, onConfirm, onReject }: Qr
 
       {isPending ? (
         <Section title="Decision">
-          <Pressable accessibilityLabel={`Confirm QR payment for ${order.id}`} accessibilityRole="button" onPress={onConfirm} style={styles.confirmButton}>
-            <Text style={styles.confirmButtonText}>Confirm payment</Text>
+          {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+          <Pressable accessibilityLabel={`Confirm QR payment for ${order.id}`} accessibilityRole="button" accessibilityState={{ disabled: isSubmitting }} disabled={isSubmitting} onPress={onConfirm} style={[styles.confirmButton, isSubmitting && styles.disabledButton]}>
+            <Text style={styles.confirmButtonText}>{isSubmitting ? "Saving decision..." : "Confirm payment"}</Text>
           </Pressable>
-          <PaymentRejectionForm onReject={onReject} />
+          <PaymentRejectionForm isSubmitting={isSubmitting} onReject={onReject} />
         </Section>
       ) : (
         <View style={styles.notice}>
@@ -113,9 +116,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: spacing.md
   },
+  disabledButton: {
+    backgroundColor: colors.surfaceMuted
+  },
   confirmButtonText: {
     ...typography.label,
     color: colors.surface
+  },
+  errorText: {
+    ...typography.body,
+    color: colors.danger
   },
   secondaryButton: {
     alignItems: "center",

@@ -1,18 +1,17 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { mockUsers } from "../../../fixtures/mockUsers";
+import type { AdminDriverProfile } from "../../../services/data";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
-import type { DriverProfile } from "../../../types/mobile";
 
 type DriverPickerProps = {
-  drivers: DriverProfile[];
+  drivers: AdminDriverProfile[];
   selectedDriverId?: string;
   onSelectDriver: (driverId: string) => void;
 };
 
-const availabilityTone: Record<DriverProfile["availability"], string> = {
+const availabilityTone: Record<AdminDriverProfile["availability"], string> = {
   AVAILABLE: colors.success,
   BUSY: colors.warning,
   INACTIVE: colors.danger
@@ -22,12 +21,11 @@ export function DriverPicker({ drivers, selectedDriverId, onSelectDriver }: Driv
   return (
     <View style={styles.list}>
       {drivers.map((driver) => {
-        const user = mockUsers.find((candidate) => candidate.id === driver.userId);
         const selected = driver.id === selectedDriverId;
 
         return (
           <Pressable
-            accessibilityLabel={`Select driver ${user?.displayName ?? driver.id}`}
+            accessibilityLabel={`Select driver ${driver.displayName ?? driver.id}`}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             key={driver.id}
@@ -35,10 +33,10 @@ export function DriverPicker({ drivers, selectedDriverId, onSelectDriver }: Driv
             style={[styles.card, selected && styles.selectedCard]}
           >
             <View style={styles.header}>
-              <Text style={styles.name}>{user?.displayName ?? driver.id}</Text>
+              <Text style={styles.name}>{driver.displayName ?? driver.id}</Text>
               <Text style={[styles.availability, { color: availabilityTone[driver.availability] }]}>{driver.availability}</Text>
             </View>
-            <Text style={styles.vehicle}>{driver.vehicleLabel}</Text>
+            <Text style={styles.vehicle}>{driver.vehicleLabel ?? driver.contact ?? "Eligible driver"}</Text>
           </Pressable>
         );
       })}

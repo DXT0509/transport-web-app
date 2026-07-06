@@ -6,13 +6,14 @@ import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
 
 type PaymentRejectionFormProps = {
+  isSubmitting?: boolean;
   onReject: (reason: string) => void;
 };
 
-export function PaymentRejectionForm({ onReject }: PaymentRejectionFormProps) {
+export function PaymentRejectionForm({ isSubmitting = false, onReject }: PaymentRejectionFormProps) {
   const [reason, setReason] = useState("");
   const trimmedReason = reason.trim();
-  const canReject = trimmedReason.length > 0;
+  const canReject = trimmedReason.length > 0 && !isSubmitting;
 
   return (
     <View style={styles.form}>
@@ -28,7 +29,7 @@ export function PaymentRejectionForm({ onReject }: PaymentRejectionFormProps) {
         value={reason}
       />
       <Pressable accessibilityLabel="Reject QR payment" accessibilityRole="button" accessibilityState={{ disabled: !canReject }} disabled={!canReject} onPress={() => onReject(trimmedReason)} style={[styles.button, !canReject && styles.disabledButton]}>
-        <Text style={styles.buttonText}>Reject with reason</Text>
+        <Text style={styles.buttonText}>{isSubmitting ? "Saving decision..." : "Reject with reason"}</Text>
       </Pressable>
     </View>
   );

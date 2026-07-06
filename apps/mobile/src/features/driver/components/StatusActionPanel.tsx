@@ -7,6 +7,7 @@ import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
 
 type StatusActionPanelProps = {
+  allowedTransitions?: OrderStatus[];
   hasQrPaymentReview?: boolean;
   paymentStatus: PaymentStatus;
   status: OrderStatus;
@@ -25,15 +26,15 @@ export function getNextDriverStatus(status: OrderStatus): OrderStatus | undefine
   return nextStatusByStatus[status];
 }
 
-export function StatusActionPanel({ hasQrPaymentReview = false, paymentStatus, status, onRequestStatusUpdate }: StatusActionPanelProps) {
-  const nextStatus = getNextDriverStatus(status);
+export function StatusActionPanel({ allowedTransitions, hasQrPaymentReview = false, paymentStatus, status, onRequestStatusUpdate }: StatusActionPanelProps) {
+  const nextStatus = allowedTransitions ? allowedTransitions[0] : getNextDriverStatus(status);
   const blockedReason = getPaymentBlockedReason(paymentStatus, nextStatus, hasQrPaymentReview);
 
   if (!nextStatus) {
     return (
       <View style={styles.panel}>
         <Text style={styles.title}>No status action</Text>
-        <Text style={styles.body}>This mock order has no next driver action from the current status.</Text>
+        <Text style={styles.body}>This order has no next driver action from the current status.</Text>
       </View>
     );
   }

@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { NoPaymentEvidenceEmptyState } from "../../../components/feedback/EmptyStates";
 import { PaymentBadge } from "../../../components/status/PaymentBadge";
-import { mockUsers } from "../../../fixtures/mockUsers";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -17,8 +16,6 @@ export function PaymentEvidencePanel({ paymentReview }: PaymentEvidencePanelProp
     return <NoPaymentEvidenceEmptyState />;
   }
 
-  const reviewer = paymentReview.reviewedByAdminId ? mockUsers.find((user) => user.id === paymentReview.reviewedByAdminId) : undefined;
-
   return (
     <View style={styles.panel}>
       <View style={styles.evidenceBox}>
@@ -32,7 +29,7 @@ export function PaymentEvidencePanel({ paymentReview }: PaymentEvidencePanelProp
       </View>
 
       <MetaLine label="Evidence ref" value={paymentReview.id} />
-      <MetaLine label="Reviewed by" value={reviewer?.displayName ?? paymentReview.reviewedByAdminId ?? "Not reviewed"} />
+      <MetaLine label="Reviewed by" value={paymentReview.reviewedByAdminId ?? "Not reviewed"} />
       <MetaLine label="Reviewed at" value={paymentReview.reviewedAt ? formatDate(paymentReview.reviewedAt) : "Not reviewed"} />
       {paymentReview.rejectionReason ? <MetaLine label="Rejection reason" value={paymentReview.rejectionReason} /> : null}
     </View>

@@ -7,7 +7,6 @@ import { Notice } from "../../../components/feedback/Notice";
 import { Section } from "../../../components/layout/Section";
 import { StatusBadge } from "../../../components/status/StatusBadge";
 import { StatusTimeline } from "../../../components/status/StatusTimeline";
-import { mockCustomers, mockDrivers, mockUsers } from "../../../fixtures/mockUsers";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -21,10 +20,10 @@ type AdminOrderDetailScreenProps = {
 };
 
 export function AdminOrderDetailScreen({ order, assignmentNotice, onAssignDriver, onReviewPayment }: AdminOrderDetailScreenProps) {
-  const customer = mockCustomers.find((candidate) => candidate.id === order.customerId);
-  const customerUser = customer ? mockUsers.find((user) => user.id === customer.userId) : undefined;
-  const driver = order.assignedDriverId ? mockDrivers.find((candidate) => candidate.id === order.assignedDriverId) : undefined;
-  const driverUser = driver ? mockUsers.find((user) => user.id === driver.userId) : undefined;
+  const activeAssignment = order.assignments.find((assignment) => assignment.active);
+  const assignmentSummary = activeAssignment
+    ? `${activeAssignment.driverId}${activeAssignment.reason ? ` (${activeAssignment.reason})` : ""}`
+    : "Unassigned";
 
   return (
     <View style={styles.container}>
@@ -46,8 +45,8 @@ export function AdminOrderDetailScreen({ order, assignmentNotice, onAssignDriver
       </Section>
 
       <Section title="Operations">
-        <DetailCard title="Customer" lines={[customerUser?.displayName ?? order.customerId, customerUser?.contact]} />
-        <DetailCard title="Assignment" lines={[driverUser ? `${driverUser.displayName} (${driver?.vehicleLabel})` : "Unassigned", order.assignedDriverId ? "Active assignment shown in mock state." : "Ready for admin assignment."]} />
+        <DetailCard title="Customer" lines={[order.customerId]} />
+        <DetailCard title="Assignment" lines={[assignmentSummary, activeAssignment ? `Assigned at ${activeAssignment.assignedAt}` : "Ready for admin assignment."]} />
       </Section>
 
       <Section title="Route details">

@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { PaymentBadge } from "../../../components/status/PaymentBadge";
 import { StatusBadge } from "../../../components/status/StatusBadge";
-import { mockDrivers, mockUsers } from "../../../fixtures/mockUsers";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -14,8 +13,7 @@ type CustomerOrderCardProps = {
 };
 
 export function CustomerOrderCard({ order, onPress }: CustomerOrderCardProps) {
-  const driver = order.assignedDriverId ? mockDrivers.find((candidate) => candidate.id === order.assignedDriverId) : undefined;
-  const driverUser = driver ? mockUsers.find((user) => user.id === driver.userId) : undefined;
+  const assignedDriverLabel = getAssignedDriverLabel(order);
 
   return (
     <Pressable accessibilityLabel={`Open order ${order.id}`} accessibilityRole="button" onPress={() => onPress(order.id)} style={styles.card}>
@@ -33,9 +31,22 @@ export function CustomerOrderCard({ order, onPress }: CustomerOrderCardProps) {
         <PaymentBadge status={order.paymentStatus} />
       </View>
 
-      <Text style={styles.driver}>{driverUser ? `Driver: ${driverUser.displayName} (${driver?.vehicleLabel})` : "Driver: awaiting assignment"}</Text>
+      <Text style={styles.driver}>{assignedDriverLabel}</Text>
     </Pressable>
   );
+}
+
+function getAssignedDriverLabel(order: Order): string {
+  if (!order.assignedDriverId) {
+    return "Driver: awaiting assignment";
+  }
+
+  if (!order.assignedDriver) {
+    return `Driver: ${order.assignedDriverId}`;
+  }
+
+  const vehicle = order.assignedDriver.vehicleLabel ? ` (${order.assignedDriver.vehicleLabel})` : "";
+  return `Driver: ${order.assignedDriver.displayName ?? order.assignedDriver.id}${vehicle}`;
 }
 
 const styles = StyleSheet.create({

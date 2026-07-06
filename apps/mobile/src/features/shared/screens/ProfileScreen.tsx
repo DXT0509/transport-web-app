@@ -1,14 +1,15 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { Notice } from "../../../components/feedback/Notice";
 import { Section } from "../../../components/layout/Section";
 import { StatusBadge } from "../../../components/status/StatusBadge";
-import type { MockSession } from "../../../app/mockSession";
+import type { AppSession } from "../../../app/mockSession";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
 
 type ProfileScreenProps = {
-  session: MockSession;
+  session: AppSession & { source?: "backend" | "mockDev" };
   onSignOut: () => void;
 };
 
@@ -22,7 +23,7 @@ export function ProfileScreen({ session, onSignOut }: ProfileScreenProps) {
 
   return (
     <View style={styles.container}>
-      <Section title="Mock identity">
+      <Section title={session.source === "mockDev" ? "Development identity" : "Account identity"}>
         <View style={styles.identityCard}>
           <StatusBadge status={session.role} />
           {profileRows.map(([label, value]) => (
@@ -34,8 +35,12 @@ export function ProfileScreen({ session, onSignOut }: ProfileScreenProps) {
         </View>
       </Section>
 
+      {session.source === "mockDev" ? (
+        <Notice title="Development fallback" message="This session is using local fixture data and is not a trusted backend role." tone="warning" />
+      ) : null}
+
       {session.driverProfile ? (
-        <Section title="Driver fixture">
+        <Section title="Driver profile">
           <View style={styles.identityCard}>
             <View style={styles.row}>
               <Text style={styles.label}>Vehicle</Text>
@@ -50,7 +55,7 @@ export function ProfileScreen({ session, onSignOut }: ProfileScreenProps) {
       ) : null}
 
       {session.customerProfile ? (
-        <Section title="Customer fixture">
+        <Section title="Customer profile">
           <View style={styles.identityCard}>
             <View style={styles.row}>
               <Text style={styles.label}>Default contact</Text>
@@ -64,8 +69,8 @@ export function ProfileScreen({ session, onSignOut }: ProfileScreenProps) {
         </Section>
       ) : null}
 
-      <Pressable accessibilityLabel="Switch mock role" accessibilityRole="button" onPress={onSignOut} style={styles.signOutButton}>
-        <Text style={styles.signOutText}>Switch role</Text>
+      <Pressable accessibilityLabel="Sign out" accessibilityRole="button" onPress={onSignOut} style={styles.signOutButton}>
+        <Text style={styles.signOutText}>Sign out</Text>
       </Pressable>
     </View>
   );

@@ -6,7 +6,6 @@ import { Notice } from "../../../components/feedback/Notice";
 import { Section } from "../../../components/layout/Section";
 import { StatusBadge } from "../../../components/status/StatusBadge";
 import { StatusTimeline } from "../../../components/status/StatusTimeline";
-import { mockDrivers, mockUsers } from "../../../fixtures/mockUsers";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -18,8 +17,7 @@ type CustomerOrderDetailScreenProps = {
 };
 
 export function CustomerOrderDetailScreen({ order, onBackHome }: CustomerOrderDetailScreenProps) {
-  const driver = order.assignedDriverId ? mockDrivers.find((candidate) => candidate.id === order.assignedDriverId) : undefined;
-  const driverUser = driver ? mockUsers.find((user) => user.id === driver.userId) : undefined;
+  const assignedDriver = order.assignedDriver;
 
   return (
     <View style={styles.container}>
@@ -47,10 +45,10 @@ export function CustomerOrderDetailScreen({ order, onBackHome }: CustomerOrderDe
       </Section>
 
       <Section title="Assignment">
-        {driverUser ? (
-          <DetailCard title={driverUser.displayName} lines={[driver?.vehicleLabel, "Driver assigned"]} />
+        {order.assignedDriverId ? (
+          <DetailCard title={assignedDriver?.displayName ?? order.assignedDriverId} lines={[assignedDriver?.vehicleLabel, "Driver assigned"]} />
         ) : (
-          <Notice title="Awaiting driver assignment" message="An admin will assign a driver in a later mock flow." />
+          <Notice title="Awaiting driver assignment" message="An admin will assign a driver when operations review the order." />
         )}
       </Section>
 

@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { PaymentBadge } from "../../../components/status/PaymentBadge";
 import { StatusBadge } from "../../../components/status/StatusBadge";
-import { mockCustomers, mockDrivers, mockUsers } from "../../../fixtures/mockUsers";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -14,11 +13,6 @@ type AdminOrderCardProps = {
 };
 
 export function AdminOrderCard({ order, onPress }: AdminOrderCardProps) {
-  const customer = mockCustomers.find((candidate) => candidate.id === order.customerId);
-  const customerUser = customer ? mockUsers.find((user) => user.id === customer.userId) : undefined;
-  const driver = order.assignedDriverId ? mockDrivers.find((candidate) => candidate.id === order.assignedDriverId) : undefined;
-  const driverUser = driver ? mockUsers.find((user) => user.id === driver.userId) : undefined;
-
   return (
     <Pressable accessibilityLabel={`Open admin order ${order.id}`} accessibilityRole="button" onPress={() => onPress(order.id)} style={styles.card}>
       <View style={styles.header}>
@@ -26,8 +20,8 @@ export function AdminOrderCard({ order, onPress }: AdminOrderCardProps) {
         <Text style={styles.id}>{order.id}</Text>
       </View>
       <Text style={styles.route}>{order.pickup.label} to {order.destination.label}</Text>
-      <Text style={styles.meta}>Customer: {customerUser?.displayName ?? order.customerId}</Text>
-      <Text style={styles.meta}>Driver: {driverUser ? `${driverUser.displayName} (${driver?.vehicleLabel})` : "Unassigned"}</Text>
+      <Text style={styles.meta}>Customer: {order.customerId}</Text>
+      <Text style={styles.meta}>Driver: {order.assignedDriverId ?? "Unassigned"}</Text>
       <View style={styles.badges}>
         <StatusBadge status={order.status} />
         <PaymentBadge status={order.paymentStatus} />

@@ -1,7 +1,7 @@
 import { Notice } from "../../../components/feedback/Notice";
 
 export type AssignmentNoticeState = {
-  status: "assigned" | "unavailable" | "reassigned";
+  status: "assigned" | "unavailable" | "reassigned" | "stale";
   message?: string;
 };
 
@@ -11,6 +11,7 @@ type AssignmentNoticeProps = {
 
 const copyByStatus: Record<AssignmentNoticeState["status"], { title: string; tone: "success" | "warning" | "info" }> = {
   assigned: { title: "Driver assigned", tone: "success" },
+  stale: { title: "Assignment needs refresh", tone: "warning" },
   unavailable: { title: "Driver unavailable", tone: "warning" },
   reassigned: { title: "Driver reassigned", tone: "info" }
 };

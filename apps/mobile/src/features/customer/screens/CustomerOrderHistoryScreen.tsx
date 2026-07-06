@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { NoOrdersEmptyState } from "../../../components/feedback/EmptyStates";
 import { Section } from "../../../components/layout/Section";
 import type { MockSession } from "../../../app/mockSession";
-import { getCustomerIdForUser } from "../../../fixtures/selectors";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { typography } from "../../../theme/typography";
@@ -13,14 +12,17 @@ import { CustomerOrderCard } from "../components/CustomerOrderCard";
 type CustomerOrderHistoryScreenProps = {
   session: MockSession;
   orders: Order[];
+  dataMessage?: string;
+  isLoading?: boolean;
   onOpenOrder: (orderId: string) => void;
 };
 
 const historyStatuses = ["COMPLETED", "CANCELLED", "REJECTED"] as const;
 
-export function CustomerOrderHistoryScreen({ session, orders, onOpenOrder }: CustomerOrderHistoryScreenProps) {
-  const customerId = getCustomerIdForUser(session.user.id);
-  const historyOrders = orders.filter((order) => order.customerId === customerId && historyStatuses.includes(order.status as (typeof historyStatuses)[number]));
+export function CustomerOrderHistoryScreen({ session, orders, dataMessage, isLoading = false, onOpenOrder }: CustomerOrderHistoryScreenProps) {
+  const customerId = session.customerProfile?.id;
+  const customerOrders = customerId ? orders.filter((order) => order.customerId === customerId) : orders;
+  const historyOrders = customerOrders.filter((order) => historyStatuses.includes(order.status as (typeof historyStatuses)[number]));
 
   return (
     <View style={styles.container}>
@@ -31,7 +33,10 @@ export function CustomerOrderHistoryScreen({ session, orders, onOpenOrder }: Cus
       </View>
 
       <Section title="History">
-        {historyOrders.length === 0 ? (
+        {dataMessage ? <Text style={styles.message}>{dataMessage}</Text> : null}
+        {isLoading ? (
+          <Text style={styles.message}>Loading orders...</Text>
+        ) : historyOrders.length === 0 ? (
           <NoOrdersEmptyState />
         ) : (
           historyOrders.map((order) => <CustomerOrderCard key={order.id} order={order} onPress={onOpenOrder} />)
@@ -59,6 +64,10 @@ const styles = StyleSheet.create({
     color: colors.text
   },
   description: {
+    ...typography.body,
+    color: colors.textMuted
+  },
+  message: {
     ...typography.body,
     color: colors.textMuted
   }
